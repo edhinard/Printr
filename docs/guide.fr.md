@@ -46,8 +46,8 @@ printr test                         # ticket de test (styles, accents, QR code)
 printr text "Salut !"               # texte libre, puis coupe
 echo "depuis stdin" | printr text   # lit l'entrée standard
 printr text --no-cut "sans coupe"
-printr image photo.jpg             # image réduite à la largeur du papier, tramée (Floyd–Steinberg)
-printr image --dither atkinson photo.jpg  # autres tramages : atkinson (plus contrasté), bayer (trame régulière)
+printr image photo.jpg             # image réduite à la largeur du papier, tramée (Atkinson)
+printr image --dither floyd-steinberg photo.jpg  # autres tramages : floyd-steinberg (dégradés doux), bayer (trame régulière)
 printr image --no-dither logo.png   # simple seuil noir/blanc, pour logos et dessins au trait
 ```
 
@@ -57,8 +57,9 @@ l'appli) :
 
 <p align="center"><img src="exemples/tramages.png" alt="La même photo de café imprimée avec Floyd–Steinberg, Atkinson, Bayer et sans tramage" width="256"></p>
 
-Floyd–Steinberg convient à la plupart des photos ; Atkinson donne plus de contraste et des aplats plus
-nets, Bayer une trame régulière sans grain ; sans tramage, c'est pour les logos et les dessins au trait.
+Atkinson est le choix par défaut : il donne plus de contraste et des aplats plus nets. Floyd–Steinberg
+donne des dégradés doux, Bayer une trame régulière sans grain ; sans tramage, c'est pour les logos et les
+dessins au trait.
 
 Destination, au choix :
 
@@ -96,7 +97,7 @@ Un paramètre inconnu est une erreur, pour repérer les fautes de frappe.
 | `date` | `offset` (jours, par ex. 1 pour demain), `date` (`AAAA-MM-JJ`) | « Mercredi 7 octobre 2026 » ; aujourd'hui par défaut, ou un autre jour, pour préparer des tickets à l'avance |
 | `feed` | `lines` (1) | Espace vertical |
 | `cut` (ou `coupe`) | — | Coupe le papier à cet endroit, après l'espacement habituel (`spacing`) : la suite sort sur un autre ticket. Le `cut` du ticket ajoute toujours la coupe finale |
-| `image` | `path` ou `url`, `dither` (true), `dither_algorithm` (`floyd-steinberg`, `atkinson`, `bayer`) | Réduite à la largeur du papier : 512 ou 576 points |
+| `image` | `path` ou `url`, `dither` (true), `dither_algorithm` (`atkinson` (défaut), `floyd-steinberg`, `bayer`, `none`) | Réduite à la largeur du papier : 512 ou 576 points |
 | `qr` | `data`, `size` (6), `caption` | |
 | `weather` | `location` (ville par défaut), `days` (1, max 7), `outfit` (ou `tenue`, false), `wind` (true), `sun` (true) | [Open-Meteo](https://open-meteo.com), sans clé. `location` : ville ou `"lat,lon"` ; vide, la ville par défaut des réglages. Pictogrammes pour chaque jour ; `outfit` ajoute comment s'habiller aujourd'hui (« manteau et bonnet, prends un parapluie »), sans IA ; `wind` et `sun` affichent la ligne du vent et de l'UV, et le lever et le coucher du soleil. °F et mph avec `PRINTR_UNITS=imperial` (dans les réglages) |
 | `barnum` | `sign` ou `birth_date` (`AAAA-MM-JJ`), `sky` (false), `variant` | Horoscope hors ligne et gratuit, calculé sur le vrai ciel par [Barnum](https://github.com/XNinety9/Barnum) : jauges par domaine, conseil, et en option la position des planètes |

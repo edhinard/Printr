@@ -153,11 +153,11 @@ enum Command {
         /// Fichier image (PNG, JPEG, GIF…)
         #[arg(value_name = "IMAGE")]
         path: PathBuf,
-        /// Tramage : floyd-steinberg (défaut, photos), atkinson (plus contrasté), bayer (trame régulière) ou none
+        /// Tramage : atkinson (défaut, plus contrasté), floyd-steinberg (photos), bayer (trame régulière) ou none
         #[arg(
             long,
             value_enum,
-            default_value_t = raster::Dither::FloydSteinberg,
+            default_value_t = raster::Dither::Atkinson,
             value_name = "ALGO",
             hide_possible_values = true,
             hide_default_value = true
@@ -302,7 +302,7 @@ fn in_english(command: clap::Command) -> clap::Command {
             "no_cut" => ("Doesn't cut the paper at the end", None),
             "path" => ("Image file (PNG, JPEG, GIF…)", None),
             "dither" => (
-                "Dithering: floyd-steinberg (default, photos), atkinson (more contrast), bayer (regular pattern) or none",
+                "Dithering: atkinson (default, more contrast), floyd-steinberg (photos), bayer (regular pattern) or none",
                 Some("ALGO"),
             ),
             "no_dither" => ("Black/white threshold instead of dithering (logos, line art), like `--dither none`", None),

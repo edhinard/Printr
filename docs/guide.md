@@ -47,8 +47,8 @@ printr test                         # test ticket (styles, accents, QR code)
 printr text "Hi there!"             # free text, then a cut
 echo "from stdin" | printr text     # reads standard input
 printr text --no-cut "no cut"
-printr image photo.jpg              # image scaled down to paper width, dithered (Floyd–Steinberg)
-printr image --dither atkinson photo.jpg  # other dithering: atkinson (more contrast), bayer (regular pattern)
+printr image photo.jpg              # image scaled down to paper width, dithered (Atkinson)
+printr image --dither floyd-steinberg photo.jpg  # other dithering: floyd-steinberg (smooth gradients), bayer (regular pattern)
 printr image --no-dither logo.png   # plain black-and-white threshold, for logos and line drawings
 ```
 
@@ -57,8 +57,8 @@ same photo with each algorithm (`--dither`, or `dither_algorithm` in a JSON tick
 
 <p align="center"><img src="exemples/en/tramages.png" alt="The same coffee photo printed with Floyd–Steinberg, Atkinson, Bayer and without dithering" width="256"></p>
 
-Floyd–Steinberg suits most photos; Atkinson gives more contrast and cleaner flat areas, Bayer a regular
-pattern without grain; no dithering is for logos and line drawings.
+Atkinson is the default: it gives more contrast and cleaner flat areas. Floyd–Steinberg gives smooth
+gradients, Bayer a regular pattern without grain; no dithering is for logos and line drawings.
 
 Destination, your choice:
 
@@ -96,7 +96,7 @@ an error, so typos get caught.
 | `date` | `offset` (days, e.g. 1 for tomorrow), `date` (`YYYY-MM-DD`) | e.g. "Wednesday, October 7, 2026"; today by default, or another day, to prepare tickets ahead |
 | `feed` | `lines` (1) | Vertical space |
 | `cut` (or `coupe`) | — | Cuts the paper here, after the usual `spacing`: the rest comes out as another ticket. The ticket's `cut` still adds the final cut |
-| `image` | `path` or `url`, `dither` (true), `dither_algorithm` (`floyd-steinberg`, `atkinson`, `bayer`) | Scaled down to paper width: 512 or 576 dots |
+| `image` | `path` or `url`, `dither` (true), `dither_algorithm` (`atkinson` (default), `floyd-steinberg`, `bayer`, `none`) | Scaled down to paper width: 512 or 576 dots |
 | `qr` | `data`, `size` (6), `caption` | |
 | `weather` | `location` (default city), `days` (1, max 7), `outfit` (false), `wind` (true), `sun` (true) | [Open-Meteo](https://open-meteo.com), no key. `location`: a city or `"lat,lon"`; empty, the default city from the settings. Pictograms for each day; `outfit` adds what to wear today ("coat and hat, take an umbrella"), without AI; `wind` and `sun` show the wind and UV line, and sunrise and sunset. °F and mph with `PRINTR_UNITS=imperial` (in the settings) |
 | `barnum` | `sign` or `birth_date` (`YYYY-MM-DD`), `sky` (false), `variant` | Free offline horoscope, computed from the real sky by [Barnum](https://github.com/XNinety9/Barnum): gauges per area, advice, and optionally the position of the planets |

@@ -49,10 +49,10 @@ const STRIP_HEIGHT: u32 = 256;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub enum Dither {
-    /// Diffusion d'erreur Floyd–Steinberg : dégradés doux, le meilleur choix pour les photos.
-    #[default]
+    /// Diffusion d'erreur Floyd–Steinberg : dégradés doux, pour les photos.
     FloydSteinberg,
     /// Diffusion d'erreur Atkinson (Mac d'origine) : plus contrasté, aplats plus nets.
+    #[default]
     Atkinson,
     /// Trame ordonnée de Bayer 8×8 : motif régulier, sans grain.
     Bayer,
@@ -314,6 +314,7 @@ mod tests {
 
     #[test]
     fn dither_names_in_json() {
+        assert_eq!(Dither::default(), Dither::Atkinson);
         let parsed: Vec<Dither> = serde_json::from_str(r#"["floyd-steinberg", "atkinson", "bayer", "none"]"#).unwrap();
         assert_eq!(parsed, [Dither::FloydSteinberg, Dither::Atkinson, Dither::Bayer, Dither::None]);
     }

@@ -300,7 +300,7 @@ const BLOCKS = [
   { type: 'cut', label: T('Coupe', 'Cut'), emoji: '✂️', group: G.layout, desc: T('Coupe le papier ici : la suite sort sur un autre ticket', 'Cuts the paper here: the rest comes out on another ticket'), defaults: {}, fields: [] },
   {
     type: 'image', label: T('Image', 'Image'), emoji: '🖼️', group: G.layout, desc: T('Une photo, imprimée en noir et blanc', 'A photo, printed in black and white'),
-    defaults: { dither: true, dither_algorithm: 'floyd-steinberg' },
+    defaults: { dither: true, dither_algorithm: 'atkinson' },
     fields: [
       { key: 'upload', label: T('Photo', 'Photo'), kind: 'image' },
       { key: 'url', label: T("… ou adresse web d'une image", '… or the web address of an image'), kind: 'text', placeholder: 'https://…' },
@@ -2243,7 +2243,7 @@ function Message({ me, onSaved, reply }) {
     const blocks = [];
     if (picto) blocks.push({ type: 'picto', shape: picto, size: 'moyen', count: 1 });
     if (title.trim()) blocks.push({ type: 'title', text: title.trim(), size: 40 });
-    if (photo) blocks.push({ type: 'image', upload: photo, dither: true });
+    if (photo) blocks.push({ type: 'image', upload: photo, dither: true, dither_algorithm: 'atkinson' });
     if (text.trim()) blocks.push({ type: 'text', text: text.trim(), size: 40, align: 'center' });
     if (signature.trim()) blocks.push({ type: 'text', text: `- ${signature.trim()}`, align: 'right', bold: true });
     blocks.push({ type: 'date' });

@@ -1556,6 +1556,12 @@ mod tests {
     }
 
     #[test]
+    fn image_dithering_defaults_to_atkinson() {
+        let ticket: Ticket = serde_json::from_str(r#"{"blocks":[{"type":"image","path":"photo.jpg"}]}"#).unwrap();
+        assert!(matches!(&ticket.blocks[0], Block::Image { dither_algorithm: raster::Dither::Atkinson, .. }));
+    }
+
+    #[test]
     fn title_sizes_use_noto_for_large_sizes() {
         let small: Ticket = serde_json::from_str(r#"{"blocks":[{"type":"title","text":"Test","size":1}]}"#).unwrap();
         let (doc, reports) = small.build(&Ctx::web(false).for_preview(), &mut Silent);
