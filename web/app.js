@@ -1221,10 +1221,12 @@ function Cropper({ photo, ratio, view, onView, busy, interactive = false }) {
   </div>`;
 }
 
-function FieldInput({ field, value, onChange }) {
+function FieldInput({ field, value, onChange, data }) {
   switch (field.kind) {
-    case 'textarea':
-      return html`<textarea class="input" rows="3" value=${value ?? ''} placeholder=${field.placeholder} onInput=${(e) => onChange(e.target.value)}></textarea>`;
+    case 'textarea': {
+      const fixed = data?.type === 'text' && (Number(data.size ?? 1) < 40 || data.mono);
+      return html`<textarea class=${fixed ? 'input mono' : 'input'} rows="3" value=${value ?? ''} placeholder=${field.placeholder} onInput=${(e) => onChange(e.target.value)}></textarea>`;
+    }
     case 'number':
       return html`<input class="input" type="number" inputmode="numeric" min=${field.min} max=${field.max} value=${value ?? ''}
         placeholder=${field.optional ? T('Au hasard', 'Random') : ''} onInput=${(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} />`;
@@ -1280,7 +1282,7 @@ function BlockFields({ data, onChange }) {
   const fields = def.fields.filter((f) => !f.when || f.when(data));
   return html`<div class="first">${fields.map((f) => f.kind === 'toggle'
     ? html`<${Switch} key=${f.key} label=${f.label} help=${f.help} checked=${data[f.key]} onChange=${set(f.key)} />`
-    : html`<${Field} key=${f.key} label=${f.label} help=${f.help}><${FieldInput} field=${f} value=${data[f.key]} onChange=${set(f.key)} /></${Field}>`)}
+    : html`<${Field} key=${f.key} label=${f.label} help=${f.help}><${FieldInput} field=${f} value=${data[f.key]} onChange=${set(f.key)} data=${data} /></${Field}>`)}
   </div>`;
 }
 
