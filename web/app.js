@@ -2240,7 +2240,7 @@ function Message({ me, onSaved, reply }) {
   const ticket = useMemo(() => {
     const blocks = [];
     if (picto) blocks.push({ type: 'picto', shape: picto, size: 'moyen', count: 1 });
-    if (title.trim()) blocks.push({ type: 'title', text: title.trim(), size: 2 });
+    if (title.trim()) blocks.push({ type: 'title', text: title.trim(), size: 40 });
     if (photo) blocks.push({ type: 'image', upload: photo, dither: true });
     if (text.trim()) blocks.push({ type: 'text', text: text.trim(), size: 40, align: 'center' });
     if (signature.trim()) blocks.push({ type: 'text', text: `- ${signature.trim()}`, align: 'right', bold: true });
@@ -2680,7 +2680,7 @@ function seenLabel(iso) {
 const invitationTicket = (name, code, expires) => ({
   cut: true,
   blocks: [
-    { type: 'title', text: T('Invitation Printr', 'Printr invitation') },
+    { type: 'title', text: T('Invitation Printr', 'Printr invitation'), size: 40 },
     { type: 'text', text: T(
       `${name} t’invite à jumeler vos Printr. Dans Printr : Mon compte → Jumelage → Rejoindre un Printr, puis scanne ou recopie ce code avant le ${shortDate(expires)}.`,
       `${name} invites you to pair your Printrs. In Printr: My account → Pairing → Join a Printr, then scan or type this code before ${shortDate(expires)}.`,

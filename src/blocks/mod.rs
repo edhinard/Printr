@@ -141,8 +141,9 @@ pub enum Block {
     Title {
         #[serde(default)]
         text: String,
-        #[serde(default = "two")]
-        size: u8,
+        /// Ancienne taille native (1 à 4), ou taille en points pour le rendu Noto.
+        #[serde(default)]
+        size: Option<f32>,
     },
     Text {
         #[serde(default)]
@@ -902,7 +903,44 @@ impl Block {
         let mut doc = Doc::new();
         match self {
             Block::Title { text, size } => {
-                doc.text(text, Style::default().bold().center().size(*size));
+                if let Some(size) = size {
+                    anyhow::ensure!(
+                        size.is_finite() && *size >= 0.0,
+                        "{}",
+                        i18n::t("taille de titre invalide", "invalid title size")
+                    );
+                }
+                // La police native A fait 24 points de haut : M/L/XL (×2 à ×4)
+                // dépassent 39 points et utilisent Noto pour les emoji.
+                let noto_size = match size {
+                    Some(size) if size.fract() == 0.0 && (2.0..=4.0).contains(size) => Some(*size * 24.0),
+                    Some(size) if *size >= 40.0 => Some(*size),
+                    _ => None,
+                };
+                if let Some(size) = noto_size {
+                    let options = text_raster::Options {
+                        size,
+                        weight: text_raster::TextWeight::Named(text_raster::Bold::Bold),
+                        align: Align::Center,
+                        ..Default::default()
+                    };
+                    if let Some(image) = text_raster::render(text, &options)? {
+                        doc.image(image);
+                    }
+                } else {
+                    if let Some(size) = size {
+                        anyhow::ensure!(
+                            size.fract() == 0.0,
+                            "{}",
+                            i18n::t("taille native entière requise", "native size must be an integer")
+                        );
+                    }
+                    let native_size = match size {
+                        Some(size) => *size as u8,
+                        None => 2,
+                    };
+                    doc.text(text, Style::default().bold().center().size(native_size));
+                }
             }
             Block::Text { text, mono, size, bold, underline, reverse, align } => {
                 anyhow::ensure!(
@@ -1515,5 +1553,34 @@ mod tests {
             assert!(matches!(doc.ops[0], Op::Image(_)));
         }
         assert!(serde_json::from_str::<Ticket>(r#"{"blocks":[{"type":"text","text":"Test","small":true}]}"#).is_err());
+    }
+
+    #[test]
+    fn title_sizes_use_noto_for_large_sizes() {
+        let small: Ticket = serde_json::from_str(r#"{"blocks":[{"type":"title","text":"Test","size":1}]}"#).unwrap();
+        let (doc, reports) = small.build(&Ctx::web(false).for_preview(), &mut Silent);
+        assert!(reports[0].error.is_none());
+        assert!(matches!(&doc.ops[0], Op::Line { style, .. } if style.size == 1));
+
+        let default: Ticket = serde_json::from_str(r#"{"blocks":[{"type":"title","text":"Test"}]}"#).unwrap();
+        let (doc, _) = default.build(&Ctx::web(false).for_preview(), &mut Silent);
+        assert!(matches!(&doc.ops[0], Op::Line { style, .. } if style.size == 2));
+
+        let height = |size: f32| {
+            let ticket: Ticket =
+                serde_json::from_str(&format!(r#"{{"blocks":[{{"type":"title","text":"Salut 😊","size":{size}}}]}}"#))
+                    .unwrap();
+            let (doc, reports) = ticket.build(&Ctx::web(false).for_preview(), &mut Silent);
+            assert!(reports[0].error.is_none(), "size {size}: {:?}", reports[0].error);
+            match &doc.ops[0] {
+                Op::Image(image) => image.height(),
+                _ => panic!("raster title expected for size {size}"),
+            }
+        };
+        // M/L/XL correspondent aux tailles natives 2/3/4, donc à Noto.
+        for size in [2.0, 3.0, 4.0, 40.0, 40.5, 60.0] {
+            let _ = height(size);
+        }
+        assert!(height(40.0) < height(60.0));
     }
 }
